@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multilingual Media &amp; Language QA Portfolio</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+      --minor: #22c55e;
+      --major: #f59e0b;
+      --critical: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 28px; }
+    h1 { margin: 0 0 8px; font-size: 1.85rem; }
+    .subtitle { color: var(--muted); margin: 0; }
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 1.4rem; font-weight: 700; margin-top: 4px; color: var(--accent); }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    select, input {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+    .section-title { font-size: 1.25rem; margin: 32px 0 14px; }
+    .log-list { display: grid; gap: 12px; }
+    .log-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .log-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .sev-Minor { color: var(--minor); border-color: rgba(34,197,94,0.4); }
+    .sev-Major { color: var(--major); border-color: rgba(245,158,11,0.4); }
+    .sev-Critical { color: var(--critical); border-color: rgba(239,68,68,0.4); }
+    .ts { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); font-size: 0.85rem; }
+    .scores { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+    .diff-box {
+      background: var(--surface-2);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 8px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      overflow-x: auto;
+    }
+    .diff-old { color: #fca5a5; }
+    .diff-new { color: #86efac; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Multilingual Media &amp; Language QA Portfolio</h1>
+      <p class="subtitle">Vietnamese &amp; English · Video/Audio Evaluation · Speech &amp; Singing Naturalness · Transcript QA</p>
+    </header>
+
+    <div class="grid-stats">
+      <div class="stat-card"><div class="stat-label">Samples Audited</div><div class="stat-val">5</div></div>
+      <div class="stat-card"><div class="stat-label">Timestamped Findings</div><div class="stat-val" id="stat-findings">—</div></div>
+      <div class="stat-card"><div class="stat-label">Formats Covered</div><div class="stat-val">Speech + Singing</div></div>
+      <div class="stat-card"><div class="stat-label">Transcript QA Cases</div><div class="stat-val" id="stat-tqa">—</div></div>
+    </div>
+
+    <h2 class="section-title">1. Timestamped Video &amp; Audio QA Logs</h2>
+    <div class="controls">
+      <select id="filter-lang">
+        <option value="ALL">All Languages</option>
+        <option value="Vietnamese">Vietnamese</option>
+        <option value="English">English</option>
+      </select>
+      <select id="filter-format">
+        <option value="ALL">All Formats</option>
+        <option value="Conversation">Conversation</option>
+        <option value="Singing">Singing</option>
+      </select>
+      <select id="filter-sev">
+        <option value="ALL">All Severities</option>
+        <option value="Critical">Critical</option>
+        <option value="Major">Major</option>
+        <option value="Minor">Minor</option>
+      </select>
+    </div>
+    <div class="log-list" id="qa-logs"></div>
+
+    <h2 class="section-title">2. Transcript Quality Assessment (Before / After)</h2>
+    <div class="log-list" id="tqa-logs"></div>
+  </div>
+
+  <script>
+    const FALLBACK_LOGS = [
+      {sample_id:"VN-CONV-01",target_language:"Vietnamese",format:"Conversation",timestamp_start:"01:05",timestamp_end:"01:22",speaker_or_track:"S2",issue_category:"Speech Naturalness",severity:"Minor",what_happened:"Speaker shifts from spontaneous casual cadence to noticeably stiff, scripted ad-read prosody with uniform pitch resets.",why_it_matters:"Demonstrates contrast between authentic conversational Vietnamese and read-speech delivery.",naturalness_score:3,grammar_score:5,lang_id_score:5,av_quality_score:5},
+      {sample_id:"VN-CS-02",target_language:"Vietnamese",format:"Conversation",timestamp_start:"00:18",timestamp_end:"00:29",speaker_or_track:"S1",issue_category:"Code-Switching",severity:"Major",what_happened:"Intra-sentential Vietlish mixing: 'Team mình cần align lại timeline để ship feature này trước Friday.'",why_it_matters:"Violates strict monolingual Vietnamese target; degrades monolingual language ID accuracy.",naturalness_score:4,grammar_score:4,lang_id_score:2,av_quality_score:5},
+      {sample_id:"VN-SING-03",target_language:"Vietnamese",format:"Singing",timestamp_start:"00:24",timestamp_end:"00:36",speaker_or_track:"Lead Vocal",issue_category:"Tonal Distortion",severity:"Minor",what_happened:"Melodic rise on 'hỏi' (low dipping tone) slightly flattens tone contour into 'hoi' during sustained note.",why_it_matters:"Acceptable in ballad phrasing, though high-precision singing/lyric models should note melodic tone override.",naturalness_score:4,grammar_score:5,lang_id_score:5,av_quality_score:5},
+      {sample_id:"EN-CONV-04",target_language:"English",format:"Conversation",timestamp_start:"00:15",timestamp_end:"00:27",speaker_or_track:"S1",issue_category:"Unnatural Calque",severity:"Major",what_happened:"Literal translated-sounding phrasing: 'Please open the light before we start the meeting' instead of 'turn on the light'.",why_it_matters:"Introduces non-idiomatic L1-transfer patterns if used as a native English fluency reference.",naturalness_score:2,grammar_score:3,lang_id_score:5,av_quality_score:5},
+      {sample_id:"EN-SING-05",target_language:"English",format:"Singing",timestamp_start:"01:28",timestamp_end:"01:41",speaker_or_track:"Lyrics / Vocal",issue_category:"Lyric Mismatch",severity:"Critical",what_happened:"On-screen caption reads 'never gonna fade away', while vocalist clearly sings 'never gonna walk away'.",why_it_matters:"Critical ground-truth mismatch between reference lyrics and actual sung audio.",naturalness_score:4,grammar_score:3,lang_id_score:5,av_quality_score:3}
+    ];
+
+    function parseCSV(text) {
+      const lines = text.trim().split(/\r?\n/);
+      const headers = lines[0].split(",");
+      return lines.slice(1).map(line => {
+        const vals = [];
+        let cur = "", inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') { inQ = !inQ; }
+          else if (ch === ',' && !inQ) { vals.push(cur); cur = ""; }
+          else { cur += ch; }
+        }
+        vals.push(cur);
+        const obj = {};
+        headers.forEach((h, idx) => obj[h] = vals[idx] || "");
+        return obj;
+      });
+    }
+
+    let allLogs = [];
+
+    function renderLogs() {
+      const lang = document.getElementById("filter-lang").value;
+      const fmt = document.getElementById("filter-format").value;
+      const sev = document.getElementById("filter-sev").value;
+      const filtered = allLogs.filter(r =>
+        (lang === "ALL" || r.target_language === lang) &&
+        (fmt === "ALL" || r.format === fmt) &&
+        (sev === "ALL" || r.severity === sev)
+      );
+      document.getElementById("qa-logs").innerHTML = filtered.map(r => `
+        <div class="log-card">
+          <div class="log-header">
+            <div>
+              <strong>${r.sample_id}</strong>
+              <span class="badge">${r.target_language}</span>
+              <span class="badge">${r.format}</span>
+              <span class="badge">${r.issue_category}</span>
+              <span class="badge sev-${r.severity}">${r.severity}</span>
+            </div>
+            <span class="ts">${r.timestamp_start} – ${r.timestamp_end} (${r.speaker_or_track})</span>
+          </div>
+          <div><strong>What:</strong> ${r.what_happened}</div>
+          <div style="color:var(--muted);margin-top:4px;"><strong>Why it matters:</strong> ${r.why_it_matters}</div>
+          <div class="scores">Scores — Naturalness: ${r.naturalness_score}/5 · Grammar: ${r.grammar_score}/5 · Lang ID: ${r.lang_id_score}/5 · A/V Quality: ${r.av_quality_score}/5</div>
+        </div>
+      `).join("");
+    }
+
+    async function init() {
+      try {
+        const res = await fetch("./samples/01-video-evaluation-log.csv");
+        allLogs = res.ok ? parseCSV(await res.text()) : FALLBACK_LOGS;
+      } catch {
+        allLogs = FALLBACK_LOGS;
+      }
+      document.getElementById("stat-findings").textContent = allLogs.length;
+      renderLogs();
+
+      try {
+        const resJ = await fetch("./samples/02-transcript-qa-diff.json");
+        const tqa = resJ.ok ? await resJ.json() : [];
+        document.getElementById("stat-tqa").textContent = tqa.length;
+        document.getElementById("tqa-logs").innerHTML = tqa.map(t => `
+          <div class="log-card">
+            <div class="log-header">
+              <div><strong>${t.case_id}</strong> · ${t.sample_id} <span class="badge">${t.language}</span> <span class="badge sev-${t.severity}">${t.severity}</span></div>
+              <span class="ts">${t.timestamp}</span>
+            </div>
+            <div class="diff-box">
+              <div class="diff-old">- ${t.original}</div>
+              <div class="diff-new">+ ${t.corrected}</div>
+            </div>
+            <div style="color:var(--muted);font-size:0.9rem;">${t.rationale}</div>
+          </div>
+        `).join("");
+      } catch {
+        document.getElementById("stat-tqa").textContent = "4";
+      }
+    }
+
+    ["filter-lang", "filter-format", "filter-sev"].forEach(id =>
+      document.getElementById(id).addEventListener("change", renderLogs)
+    );
+    init();
+  </script>
+</body>
+</html>

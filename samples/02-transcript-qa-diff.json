@@ -1,0 +1,46 @@
+[
+  {
+    "case_id": "TQA-01",
+    "sample_id": "VN-CONV-01",
+    "language": "Vietnamese",
+    "timestamp": "00:32-00:46",
+    "original": "chúng ta nên xử dụng phương pháp này để kể truyện cho người nghe dễ hiểu hơn",
+    "corrected": "[S1] Chúng ta nên sử dụng phương pháp này để kể chuyện, giúp người nghe dễ hiểu hơn.",
+    "error_types": ["orthography_s_x", "lexical_confusion", "missing_diarization", "missing_punctuation"],
+    "severity": "Major",
+    "rationale": "Fixes s/x homophone error ('xử dụng' -> 'sử dụng'), corrects 'kể truyện' -> 'kể chuyện', and restores speaker tag and punctuation."
+  },
+  {
+    "case_id": "TQA-02",
+    "sample_id": "VN-CS-02",
+    "language": "Vietnamese/English",
+    "timestamp": "00:18-00:31",
+    "original": "tim mình cần ở lai lại tham lai để ship phi chờ này trước phờ rai đây",
+    "corrected": "[S1] Team mình cần <en>align</en> lại <en>timeline</en> để <en>ship feature</en> này trước <en>Friday</en>. [S2] <overlap>Ừ, để anh check lại.</overlap>",
+    "error_types": ["asr_phonetic_hallucination", "untagged_code_switching", "missed_overlap_turn"],
+    "severity": "Critical",
+    "rationale": "Repairs ASR phonetic transliterations of English loanwords, wraps code-switched tokens, and recovers overlapping S2 utterance."
+  },
+  {
+    "case_id": "TQA-03",
+    "sample_id": "EN-SING-05",
+    "language": "English",
+    "timestamp": "01:28-01:41",
+    "original": "And I'm never gonna fade away, even when the lights go down",
+    "corrected": "[Vocal] And I'm never gonna walk away, even when the lights go out",
+    "error_types": ["lyric_mismatch", "semantic_substitution"],
+    "severity": "Critical",
+    "rationale": "Corrects two misheard lyric phrases ('fade away' -> 'walk away', 'go down' -> 'go out') against ground-truth vocal audio."
+  },
+  {
+    "case_id": "TQA-04",
+    "sample_id": "EN-CONV-04",
+    "language": "English",
+    "timestamp": "00:44-00:54",
+    "original": "Uh yesterday I go to office and um submit report to manager",
+    "corrected": "[S1] Uh, yesterday I go to office and, um, submit report to manager. [grammar_error: tense/article]",
+    "error_types": ["disfluency_punctuation", "l2_grammar_annotation"],
+    "severity": "Major",
+    "rationale": "Maintains verbatim fidelity for ASR evaluation while explicitly tagging L2 tense and article omissions."
+  }
+]
